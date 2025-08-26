@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>India + Tamil Nadu Holiday Calendar (Apr 2025–Apr 2026)</title>
+<style>
+  /* ---------- page + layout ---------- */
+  @page { size: A4 portrait; margin: 14mm; }
+  :root{
+    --fg:#111;
+    --muted:#777;
+    --grid:#cfd3d7;
+    --gh:#ca2b2b;    /* 🔴 central gazetted */
+    --tn:#16813a;    /* 🟢 tamil nadu */
+    --both:#1459b3;  /* 🔵 common */
+    --bg:#fff;
+    --accent:#111;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:#f5f7f9;
+    color:var(--fg);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+  }
+  .wrap{
+    max-width: 900px;
+    margin: 16px auto 48px;
+    padding: 0 12px;
+  }
+  header{
+    text-align:center;
+    margin: 8px 0 16px;
+  }
+  h1{
+    font-size: 20px;
+    margin: 4px 0 6px;
+  }
+  .legend{
+    display:flex; gap:14px; justify-content:center; flex-wrap:wrap;
+    font-size: 12px; color:var(--muted); margin-top:4px;
+  }
+  .badge{display:inline-flex; align-items:center; gap:6px}
+  .dot{width:10px; height:10px; border-radius:50%;}
+  .dot.gh{background:var(--gh)}
+  .dot.tn{background:var(--tn)}
+  .dot.both{background:var(--both)}
+
+  /* ---------- month sheet ---------- */
+  .month{
+    page-break-after: always;
+    background:var(--bg);
+    border:1px solid #e6e8eb;
+    border-radius: 12px;
+    padding: 16px 16px 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.04);
+  }
+  .month-header{
+    display:flex; align-items:end; justify-content:space-between;
+    margin-bottom: 8px;
+    border-bottom:1px dashed #e4e7ea;
+    padding-bottom:8px;
+  }
+  .month-title{
+    font-weight: 700; font-size: 18px; letter-spacing:.3px;
+  }
+  .subnote{font-size: 11px; color:var(--muted); text-align:right}
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0;
+    border:1px solid var(--grid);
+    border-radius:8px;
+    overflow:hidden;
+  }
+  .dow{
+    background:#f2f4f7;
+    border-right:1px solid var(--grid);
+    font-weight:600;
+    text-align:center;
+    padding:6px 0;
+    font-size:12px;
+  }
+  .dow:last-child{border-right:none}
+  .cell{
+    min-height: 102px;
+    border-right:1px solid var(--grid);
+    border-top:1px solid var(--grid);
+    padding:6px 6px 4px;
+    position:relative;
+  }
+  .cell:nth-child(7n){border-right:none}
+  .date{
+    font-size:12px; font-weight:600; color:#2b2f33;
+  }
+  .holiday{
+    margin-top: 4px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    font-size: 11px;
+    line-height: 1.25;
+    background:#f8fafc;
+    border:1px solid #e7eaee;
+    word-break: break-word;
+  }
+  .holiday.gh{border-color: color-mix(in srgb, var(--gh) 35%, #e7eaee); background: color-mix(in srgb, var(--gh) 8%, #fff); }
+  .holiday.tn{border-color: color-mix(in srgb, var(--tn) 35%, #e7eaee); background: color-mix(in srgb, var(--tn) 8%, #fff); }
+  .holiday.both{border-color: color-mix(in srgb, var(--both) 35%, #e7eaee); background: color-mix(in srgb, var(--both) 8%, #fff); }
+  .holiday .name{font-weight:600}
+  .holiday .tag{font-size:10px; opacity:.8; margin-left:6px}
+  .emoji{margin-right:4px}
+  .footer-note{font-size:10px; color:var(--muted); margin-top:10px}
+  @media print {
+    body{background:#fff}
+    .wrap{max-width: none; margin:0; padding:0}
+    header{display:none}
+    .month{box-shadow:none; border:none; page-break-after: always}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Government of India + Tamil Nadu Holiday Calendar (Apr 2025 → Apr 2026)</h1>
+      <div class="legend">
+        <span class="badge"><span class="dot gh"></span>🔴 Central Govt (Gazetted)</span>
+        <span class="badge"><span class="dot tn"></span>🟢 Tamil Nadu (State)</span>
+        <span class="badge"><span class="dot both"></span>🔵 Common</span>
+      </div>
+    </header>
+
+    <!-- months will be injected here -->
+    <div id="cal"></div>
+
+    <p class="footer-note">
+      Notes: Some festival dates may shift (moon sighting / regional practice). Central list per DoPT; Tamil Nadu list per State G.O. Adjust if your office circular differs.
+    </p>
+  </div>
+
+<script>
+/* =============== CONFIG =============== */
+/* Sunday-first calendar for India */
+const START_YEAR = 2025;
+const START_MONTH = 3; // 0=Jan, so 3=April 2025
+const END_YEAR = 2026;
+const END_MONTH = 3;   // up to April 2026 inclusive
+
+/* Holiday dataset
+   type: 'gh' (Central Gazetted), 'tn' (Tamil Nadu), 'both' (both)
+   emoji is optional; ta is Tamil translation for TN festivals
+   IMPORTANT: Dates here are based on official 2025 DoPT list and TN G.O.s where fixed.
+   Moveable lunar dates are best-effort and may require local confirmation.
+*/
+const HOLIDAYS = [
+  /* ---------- 2025 ---------- */
+  // APR 2025
+  {y:2025,m:4,d:10,type:'gh', name:'Mahavir Jayanti 🕉️'},
+  {y:2025,m:4,d:14,type:'tn', name:'Tamil New Year', ta:'தமிழ் புத்தாண்டு 🌸'},
+  {y:2025,m:4,d:14,type:'tn', name:'Dr B. R. Ambedkar Jayanti', ta:'அம்பேத்கர் ஜெயந்தி'},
+  {y:2025,m:4,d:18,type:'both', name:'Good Friday ✝️'},
+  // MAY 2025
+  {y:2025,m:5,d:1,type:'tn', name:'May Day', ta:'தொழிலாளர் தினம்'},
+  {y:2025,m:5,d:12,type:'gh', name:'Buddha Purnima ☸️'},
+  // JUN 2025
+  {y:2025,m:6,d:7,type:'gh', name:'Id-ul-Zuha (Bakrid) 🌙'},      // DoPT 2025
+  // JUL 2025
+  {y:2025,m:7,d:6,type:'gh', name:'Muharram 🕌'},
+  // AUG 2025
+  {y:2025,m:8,d:9,type:'tn', name:'Raksha Bandhan', ta:'ரக்ஷா பந்தன்'}, // TN often RH; include as state ref
+  {y:2025,m:8,d:15,type:'both', name:'Independence Day 🇮🇳'},
+  {y:2025,m:8,d:16,type:'gh', name:'Janmashtami (Krishna Jayanthi) 🧿'},
+  {y:2025,m:8,d:27,type:'tn', name:'Ganesh Chaturthi', ta:'விநாயகர் சதுர்த்தி'},
+  // SEP 2025
+  {y:2025,m:9,d:5,type:'gh', name:'Milad-un-Nabi (Id-e-Milad) 🌙'},
+  // OCT 2025
+  {y:2025,m:10,d:1,type:'tn', name:'Ayudha Pooja (Maha Navami)', ta:'ஆயுத பூஜை'},
+  {y:2025,m:10,d:2,type:'both', name:'Gandhi Jayanti / Vijaya Dashami 🎉'},
+  {y:2025,m:10,d:20,type:'both', name:'Deepavali (Diwali) 🪔', ta:'தீபாவளி'},
+  // NOV 2025
+  {y:2025,m:11,d:5,type:'gh', name:'Guru Nanak Jayanti 🪯'},
+  // DEC 2025
+  {y:2025,m:12,d:25,type:'both', name:'Christmas Day 🎄'},
+
+  /* ---------- 2026 ---------- */
+  // JAN 2026
+  {y:2026,m:1,d:1,type:'tn', name:'New Year\'s Day'},
+  {y:2026,m:1,d:14,type:'tn', name:'Pongal 🪁', ta:'பொங்கல்'},
+  {y:2026,m:1,d:15,type:'tn', name:'Thiruvalluvar Day', ta:'திருவள்ளுவர் தினம்'},
+  {y:2026,m:1,d:16,type:'tn', name:'Uzhavar Thirunal', ta:'உழவர் திருநாள்'},
+  {y:2026,m:1,d:26,type:'both', name:'Republic Day 🇮🇳'},
+  // MAR 2026
+  {y:2026,m:3,d:26,type:'gh', name:'Rama Navami 🛕'},
+  {y:2026,m:3,d:31,type:'both', name:'Mahavir Jayanti 🕉️'},
+  // APR 2026
+  {y:2026,m:4,d:3,type:'both', name:'Good Friday ✝️'},
+  {y:2026,m:4,d:14,type:'tn', name:'Tamil New Year', ta:'தமிழ் புத்தாண்டு 🌸'},
+  {y:2026,m:4,d:14,type:'tn', name:'Dr B. R. Ambedkar Jayanti', ta:'அம்பேத்கர் ஜெயந்தி'},
+];
+
+/* ======= helper to place a holiday ======= */
+function holidayBadge(h){
+  const t = h.type;
+  const cls = t==='both'?'both':(t==='gh'?'gh':'tn');
+  const tag = t==='both'?'Common':(t==='gh'?'Central':'Tamil Nadu');
+  let label = h.name;
+  if (h.ta) label += ` (${h.ta})`;
+  return `<div class="holiday ${cls}"><span class="name">${label}</span> <span class="tag">• ${tag}</span></div>`;
+}
+
+function daysInMonth(y,m){ return new Date(y, m, 0).getDate(); } // m=1..12
+
+function buildMonth(y, m){ // m=1..12
+  const monthNames = ['','January','February','March','April','May','June','July','August','September','October','November','December'];
+  const dow = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const first = new Date(y, m-1, 1);
+  const firstDOW = first.getDay(); // 0=Sun
+  const total = daysInMonth(y,m);
+  // header
+  const container = document.createElement('section');
+  container.className = 'month';
+  container.setAttribute('aria-label', `${monthNames[m]} ${y}`);
+  container.innerHTML = `
+      <div class="month-header">
+        <div class="month-title">${monthNames[m]} ${y}</div>
+        <div class="subnote">Sun–Sat • A4 Portrait • India + Tamil Nadu</div>
+      </div>
+      <div class="grid" role="table" aria-label="${monthNames[m]} ${y}">
+        ${dow.map(d=>`<div class="dow" role="columnheader">${d}</div>`).join('')}
+      </div>
+  `;
+  const grid = container.querySelector('.grid');
+
+  // blank header row is done; now rows of dates
+  let cells = [];
+  // add blanks before day 1
+  for(let i=0;i<firstDOW;i++) cells.push({blank:true});
+  // add days
+  for(let d=1; d<=total; d++) cells.push({day:d});
+  // pad to 6 rows * 7 cols (42 cells) for consistent pages
+  while(cells.length % 7 !== 0) cells.push({blank:true});
+  while(cells.length < 42) cells.push({blank:true});
+
+  // index holidays for quick lookup
+  const key = (dd)=> `${y}-${String(m).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;
+  const map = {};
+  HOLIDAYS.filter(h => h.y===y && h.m===m).forEach(h=>{
+    const k = key(h.d);
+    map[k] ??= [];
+    map[k].push(h);
+  });
+
+  // render cells
+  cells.forEach(c=>{
+    const el = document.createElement('div');
+    el.className = 'cell';
+    if(!c.blank){
+      const k = key(c.day);
+      let html = `<div class="date">${c.day}</div>`;
+      if(map[k]){
+        html += map[k].map(holidayBadge).join('');
+      }
+      el.innerHTML = html;
+    }
+    grid.appendChild(el);
+  });
+
+  return container;
+}
+
+function build(){
+  const root = document.getElementById('cal');
+  root.innerHTML = '';
+  let y = START_YEAR, m = START_MONTH+1; // convert 0-index to 1..12
+  while(true){
+    root.appendChild(buildMonth(y,m));
+    if (y===END_YEAR && m===END_MONTH+1) break;
+    m++;
+    if(m>12){ m=1; y++; }
+  }
+}
+build();
+
+/* ======= tweak: allow quick color theme if needed ======= */
+// You can change CSS variables via JS here if you want a different look for printing
+</script>
+</body>
+</html>
